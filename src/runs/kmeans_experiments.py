@@ -22,6 +22,7 @@ from src.data.preparation import prepare_input, validate_input
 from src.data.schemas import ClusteringInput
 from src.methods import hierarchical, kmeans
 from src.methods.schemas import KMeansResult
+from src.runs.comparison import REFERENCE_DATE
 from src.runs.schemas import (
     KMeansCase,
     KMeansExploration,
@@ -117,7 +118,7 @@ def save_case(
     )
     intersection_means = intersections.mean()
     intersection_means.insert(0, Columns.COUNT, intersections.size())
-    intersection_means.to_csv(folder / "intersecciones_means.csv")
+    intersection_means.to_csv(folder / "intersection_means.csv")
     intersections.median().to_csv(folder / "intersection_medians.csv")
     pd.DataFrame(
         result["centers"],
@@ -402,7 +403,7 @@ def explore(
 def main() -> None:
     """Load the comparison input and run the explicit experiment protocol."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", dest="date", default="2026-10-01")
+    parser.add_argument("--date", dest="date", default=REFERENCE_DATE)
     parser.add_argument(
         "--output", dest="output", type=Path, default=Path("output/k-means/exploration")
     )

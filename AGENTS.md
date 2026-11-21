@@ -11,7 +11,7 @@
 - Include the hierarchical/K-Means correspondence heatmap in the final report. The user prefers this format for explaining group preservation, fragmentation and merging.
 - Use hierarchical groups as rows and K-Means groups as columns. Show the student count and percentage within the hierarchical row in each cell. Include row sizes and explain the percentage denominator.
 - Encode percentages through color intensity with an explicit scale and legend. State that method labels are independent and record the analysis date and K-Means settings.
-- The original visual reference is `output/k-means/diagnostico-2026-10-11/correspondencias.png`, shown in `lectura.md` in that folder. These historical generated files are ignored by Git. Regenerate the plot using the documented final settings and keep it with the deliverables. Current runs export the English filename `plots/correspondence.png`.
+- The original visual reference is `output/k-means/diagnostico-2026-10-11/correspondencias.png`, shown in `lectura.md` in that folder. These historical generated files are ignored by Git. Regenerate the plot using the documented final settings and place it next to the deliverables. Regenerable figures and tables are ignored by Git; documents state the command that produces them. Current runs export the English filename `plots/correspondence.png`.
 
 ## Python typing
 

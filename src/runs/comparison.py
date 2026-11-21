@@ -10,7 +10,7 @@ from src.runs import dbscan, hierarchical, kmeans
 from src.runs.schemas import ComparisonResult
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCE_DATE = "2026-10-01"
+REFERENCE_DATE = "2025-08-26"
 
 
 def main(

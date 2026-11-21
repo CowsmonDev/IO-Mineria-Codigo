@@ -11,6 +11,14 @@ __pycache__/
 output/
 resumen_clusters.csv
 
+# Regenerable report evidence; keep only written documents. K-Means
+# exploration figures come from src.runs.kmeans_experiments and validation
+# tables/figures from src.runs.kmeans_validation.
+docs/resultados/figuras/kmeans/
+docs/resultados/kmeans-validation/*
+!docs/resultados/kmeans-validation/README.md
+!docs/resultados/kmeans-validation/report.es.md
+
 # Student datasets contain sensitive personal information
 data/*.csv
 legacy/data/*.csv

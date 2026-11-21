@@ -6,15 +6,15 @@ The project compares how **the same students are grouped by hierarchical cluster
 
 ## Current reference
 
-The fixed analysis date is `2026-10-01`. The input contains 2,587 students and ten original features, including the dropout indicator.
+The fixed analysis date is `2025-08-26`. The input contains 2,587 students and ten original features, including the dropout indicator; 1,579 students have `deserto=1`.
 
 | Method | Reference settings | Groups | Noise | Silhouette |
 |---|---|---:|---:|---:|
-| Hierarchical | Euclidean distance, Ward, height 35 | 7 | 0 | 0.295444 |
-| K-Means | k=7, 25 initializations, seed 123 | 7 | 0 | 0.365474 |
-| DBSCAN | eps=1.5, min_samples=5 | 1 | 194 (7.5%) | Unavailable: one non-noise group |
+| Hierarchical | Euclidean distance, Ward, height 35 | 7 | 0 | 0.407122 |
+| K-Means | k=7, 25 initializations, seed 123 | 7 | 0 | 0.431787 |
+| DBSCAN | eps=1.5, min_samples=5 | 2 | 200 (7.7%) | 0.401193 over 2,387 non-noise students |
 
-The hierarchical R-to-Python migration was verified for five analysis dates. Reproducing the exact publication date or its reported numbers is outside the project scope. DBSCAN exploration is complete without adopting it as the selected segmentation. K-Means experiments retain all original features and investigate parameter and initialization sensitivity. See the [research documentation](docs/README.md) and [K-Means experiment record](docs/resultados/experiencia-kmeans.md).
+The hierarchical R-to-Python migration was verified for five analysis dates. At `2025-08-26`, the hierarchical clustering reproduces the cluster profiles published by Clementi and Salias, so all three methods receive the input of the original study. Explorations recorded in October 2026 used `2026-10-01`, where the fixed 2023 activity window marks 2,513 students as dropouts; pass `--date 2026-10-01` to reproduce them. DBSCAN exploration is complete without adopting it as the selected segmentation. K-Means experiments retain all original features and investigate parameter, initialization and sampling sensitivity. See the [research documentation](docs/README.md) and the [report draft](docs/referencias/informe.md).
 
 ## Setup and commands
 
@@ -27,10 +27,10 @@ Use Python 3.11 and uv. Original CSV files must be available locally under `data
 
 ```bash
 uv sync
-uv run python main.py --date 2026-10-01 --output output
+uv run python main.py --date 2025-08-26 --output output
 ```
 
-`--date` takes precedence over `ANALYSIS_DATE`, then defaults to `2026-10-01`. The original last-year activity indicator still refers to 2023; changing the analysis date does not shift that window.
+`--date` takes precedence over `ANALYSIS_DATE`, then defaults to `2025-08-26`. The original last-year activity indicator still refers to 2023; changing the analysis date does not shift that window.
 
 The main pipeline runs all three reference methods and the five fixed DBSCAN cases. To change the individual DBSCAN fit:
 
@@ -43,7 +43,7 @@ These settings are exploratory. `min_samples` includes the observation itself; t
 ## Independent K-Means experiments
 
 ```bash
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python -m src.runs.kmeans_experiments --date 2026-10-01 --output output/k-means/exploration
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python -m src.runs.kmeans_experiments --date 2025-08-26 --output output/k-means/exploration
 ```
 
 The protocol tests k=5 through 9, 100 initializations and thirty fixed seeds: 123 and 0 through 28. If the minimum pairwise ARI for a k is below 0.95, it repeats those seeds with 200 initializations. The threshold controls repetition, not acceptance. Thread limits make runtime more predictable without changing the academic protocol.
@@ -87,9 +87,9 @@ from src.data.preparation import prepare_input
 from src.methods.kmeans import analyze
 from main import main
 
-entry = prepare_input(analysis_date="2026-10-01")
+entry = prepare_input(analysis_date="2025-08-26")
 result = analyze(entry["matrix"], entry["original_values"])
-comparison = main(date="2026-10-01", output="output")
+comparison = main(date="2025-08-26", output="output")
 ```
 
 `ClusteringInput` contains `original_values`, `matrix`, `student_ids` and `analysis_date`. Matrices use sample standardization (`ddof=1`); identifiers and cluster labels are excluded. The original dropout feature is always retained, so group dropout proportions describe membership and do not independently validate dropout prediction.
@@ -116,7 +116,7 @@ output/
         └── plots/comparison.png
 ```
 
-`data/*.csv` and generated `output/` artifacts are ignored by Git because they contain original records and student identifiers. Aggregate figures needed for research deliverables are retained alongside the relevant documents.
+`data/*.csv` and generated `output/` artifacts are ignored by Git because they contain original records and student identifiers. Regenerable figures and aggregate tables placed next to research documents (`docs/resultados/figuras/kmeans/` and the generated files in `docs/resultados/kmeans-validation/`) are also ignored. Only written documents are versioned; run the documented commands to recreate the evidence they reference.
 
 ## Source organization
 
@@ -161,7 +161,7 @@ Plot functions return `Figure` objects. `save_figure` saves and closes them; out
 LASSO is a separate baseline; its coefficients do not select or weight clustering features:
 
 ```bash
-ANALYSIS_DATE=2026-10-01 uv run --group antecedentes python -m src.runs.lasso
+ANALYSIS_DATE=2025-08-26 uv run --group antecedentes python -m src.runs.lasso
 ```
 
 Original R scripts and migration notebooks remain under `Legacy/`.

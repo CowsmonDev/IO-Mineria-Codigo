@@ -30,7 +30,7 @@ Cada método produce su propio agrupamiento:
 
 K-Means tiene siete grupos por decisión del protocolo actual, pero puede asignar integrantes distintos. DBSCAN determina su cantidad de grupos y puede dejar alumnos como ruido. No se le exige producir siete ni coincidir con los grupos jerárquicos.
 
-La entrada de trabajo actual, con fecha `2026-10-01`, contiene 2.587 alumnos y diez atributos. Las definiciones están en [informe.md](referencias/informe.md#3-entrada-común). El indicador de actividad de «último año» conserva el año 2023 del procesamiento original.
+La entrada de trabajo actual, con fecha `2025-08-26`, contiene 2.587 alumnos y diez atributos; 1.579 tienen `deserto=1`. Las definiciones están en [informe.md](referencias/informe.md#3-entrada-común). El indicador de actividad de «último año» conserva el año 2023 del procesamiento original.
 
 ## Qué output se compara
 
@@ -52,9 +52,13 @@ Decisión registrada el 5 de octubre de 2026: el requisito es que R y Python pro
 
 La [verificación R–Python](resultados/verificacion-fechas-r-python.md) comprobó cinco fechas. En todas, coinciden los 2.587 alumnos, los diez atributos, las matrices dentro de la precisión numérica, las asignaciones por alumno (ARI=1) y Silhouette. La comparación se alineó por `id_alumno`; los números de las etiquetas pueden diferir sin alterar los grupos.
 
-Se acepta el jerárquico de Python como referencia equivalente al de R para las entradas verificadas. La entrada de trabajo sigue fijada en `2026-10-01` y será común a los tres métodos. Los PDF se conservan como antecedentes del problema y de la propuesta de extensión.
+Se acepta el jerárquico de Python como referencia equivalente al de R para las entradas verificadas. La entrada de trabajo queda fijada en `2026-10-01` y será común a los tres métodos; la fecha se reemplazó el 19 de noviembre (ver más abajo). Los PDF se conservan como antecedentes del problema y de la propuesta de extensión.
 
 La comprobación de la migración queda cerrada para este alcance. Se abandona la búsqueda de una fecha o ejecución que reproduzca íntegramente el informe y no se programan nuevas comparaciones R–Python.
+
+### Cambio de fecha de trabajo (19 de noviembre de 2026)
+
+La fecha `2025-08-26`, una de las cinco verificadas, reproduce al segundo decimal los perfiles 1, 4 y 7 de la sección 4.3 del informe original. Con `2026-10-01`, 2.513 de los 2.587 alumnos quedan con `deserto=1`, porque la ventana de actividad está fija en 2023 mientras crecen los días desde el último final. Se adopta `2025-08-26` como fecha de la comparación final para que los tres métodos reciban la entrada que originó los perfiles publicados. Los registros de octubre con `2026-10-01` se conservan como antecedentes. Ver [informe](referencias/informe.md#fecha-de-análisis).
 
 ## Papel de LASSO y deserción
 
@@ -64,9 +68,9 @@ LASSO se conserva como antecedente independiente. En el código original, sus co
 
 ## Estado y próximos análisis
 
-Los tres métodos, sus resúmenes y gráficos individuales están implementados. Se realizaron exploraciones locales de DBSCAN, incluida una [búsqueda de siete grupos con poco ruido y concordancia con el jerárquico](resultados/anexo-tecnico-dbscan.md#grilla-de-470-configuraciones-y-concordancia). Se registraron tablas cruzadas y sensibilidad de los candidatos; el [informe final](resultados/experiencia-dbscan.pdf) cierra la evaluación sin adoptar DBSCAN como segmentación seleccionada. Las repeticiones históricas de K-Means se conservan en el [anexo del borrador general](referencias/informe.md#anexo-histórico-de-k-means), sin ejecutarse automáticamente.
+Los tres métodos, sus resúmenes y gráficos individuales están implementados. Se realizaron exploraciones locales de DBSCAN, incluida una [búsqueda de siete grupos con poco ruido y concordancia con el jerárquico](resultados/anexo-tecnico-dbscan.md#grilla-de-470-configuraciones-y-concordancia). Se registraron tablas cruzadas y sensibilidad de los candidatos; el [informe final](resultados/experiencia-dbscan.pdf) cierra la evaluación sin adoptar DBSCAN como segmentación seleccionada. Las repeticiones históricas de K-Means se conservan en el [registro de K-Means](resultados/experiencia-kmeans.md), sin ejecutarse automáticamente.
 
-La validación de la migración está cerrada y no bloquea el objetivo del proyecto. La comparación completa de perfiles entre los tres métodos sigue pendiente. Los experimentos de DBSCAN son análisis locales y no se ejecutan automáticamente desde `main.py`.
+La validación de la migración está cerrada y no bloquea el objetivo del proyecto. La comparación de perfiles entre los tres métodos con la fecha `2025-08-26` está desarrollada en las secciones 6 a 8 del [informe](referencias/informe.md). Los experimentos de DBSCAN son análisis locales y no se ejecutan automáticamente desde `main.py`.
 
 ## Fuentes
 

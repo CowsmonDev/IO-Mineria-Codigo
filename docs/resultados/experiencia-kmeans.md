@@ -89,7 +89,14 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python -m src.runs.kmeans_experi
 
 `protocol.json` conserva fecha, atributos, semillas, parámetros y huellas de la matriz, valores originales e identidad por posición. `metrics.csv`, `stability.csv` y `seed_pairs.csv` registran todos los ajustes y comparaciones. `all_assignments.csv` conserva las etiquetas alineadas por ID para reproducir cruces o análisis adicionales; permanece en `output/`, excluido de Git.
 
-Cada carpeta de representante contiene medias, distribuciones, cuartiles, centros, Silhouette individual y por grupo, perfiles de intersecciones, tablas de correspondencias, fragmentación, fusión y persistencia entre semillas. Los gráficos de este registro se conservaron junto al documento para que no dependan exclusivamente de archivos ignorados por Git. Deben regenerarse si cambia la configuración que se documente en el informe final.
+Cada carpeta de representante contiene medias, distribuciones, cuartiles, centros, Silhouette individual y por grupo, perfiles de intersecciones, tablas de correspondencias, fragmentación, fusión y persistencia entre semillas. Los gráficos de este registro se ubican en `figuras/kmeans/`, que está excluida de Git por contener resultados regenerables. Después de ejecutar el comando anterior se copian así:
+
+```bash
+cp output/k-means/exploration-2026-10-11/k6_n100/plots/correspondence.png docs/resultados/figuras/kmeans/correspondencias-k6.png
+cp output/k-means/exploration-2026-10-11/k8_n200/plots/correspondence.png docs/resultados/figuras/kmeans/correspondencias-k8.png
+```
+
+Deben regenerarse también si cambia la configuración que se documente en el informe final.
 
 El protocolo conserva la referencia de `main.py`; la exploración se ejecuta sólo mediante el comando explícito. Los cambios de Python pasaron Ruff y 34 pruebas. No se modificaron los filtros, las variables ni DBSCAN.
 
