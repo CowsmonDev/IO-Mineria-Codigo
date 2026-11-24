@@ -32,7 +32,7 @@ uv run python main.py --date 2025-08-26 --output output
 
 `--date` takes precedence over `ANALYSIS_DATE`, then defaults to `2025-08-26`. The original last-year activity indicator still refers to 2023; changing the analysis date does not shift that window.
 
-The main pipeline runs all three reference methods and the five fixed DBSCAN cases. To change the individual DBSCAN fit:
+The main pipeline runs all three reference methods and the five fixed DBSCAN cases. Add `--compare` to also produce the profile comparison between hierarchical and K-Means groups (see [Profile comparison](#profile-comparison)). To change the individual DBSCAN fit:
 
 ```bash
 uv run python main.py --eps 0.8 --min-samples 10 --output output/local-comparison
@@ -59,6 +59,43 @@ Each k/n_init exports its lowest-inertia representative, breaking ties by declar
 Experiment outputs include `protocol.json`, `metrics.csv`, `stability.csv`, `seed_pairs.csv` and `all_assignments.csv`. Each representative directory contains assignments, means, distributions, quartiles, standardized centers, Silhouette diagnostics, intersection profiles, correspondence tables, fragmentation and merge tables, and profile persistence across seeds. Figures include `plots/correspondence.png`, with membership counts and percentages normalized within each hierarchical row.
 
 Pairwise ARI measures overall initialization sensitivity. Group matching maximizes overlap before measuring retention and Jaccard; this avoids treating label numbers as identities. These experiments do not measure stability against changes in sample composition.
+
+## Profile comparison
+
+`--compare` adds a fifth stage to the main pipeline. It validates K-Means and explains, profile by profile, how students move between the hierarchical groups and the K-Means groups:
+
+```bash
+uv run python main.py --date 2025-08-26 --output output --compare
+```
+
+`--compare-k` selects the k values, separated by spaces or commas. The default `6 7` covers the two solutions studied: k=6 is the most stable K-Means solution and k=7 matches the hierarchical group count. For example:
+
+```bash
+uv run python main.py --date 2025-08-26 --output output --compare --compare-k 6,7,8
+```
+
+Each k is fitted with 200 initializations and 30 seeds, then refitted on 20 subsamples of 80 % of the students. On the development machine, the whole pipeline with `--compare` took 73 s for k=6 and 7, and 1 min 41 s for k=6, 7 and 8. Setting `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1` keeps runtimes predictable without changing results. The stage writes:
+
+- `output/k-means/validation/`: the validation run (assignments, seed and subsample stability, figures and an aggregate bundle).
+- `output/comparison/`: shared tables:
+  - `population.csv`: population totals and students nearer another hierarchical center than their own;
+  - `hierarchical_profiles.csv`: hierarchical profiles;
+  - `solutions.csv`: separation, stability and migration totals of each k;
+  - `silhouette_by_k.csv`: Silhouette by number of groups for Ward and K-Means.
+- `output/comparison/k<k>/`, for each k:
+  - `kmeans_profiles.csv` and `correspondence.csv`: K-Means profiles and correspondence cells;
+  - `flows.csv`: every hierarchical x K-Means flow, with feature means and the students already nearer another hierarchical center;
+  - `balance_J1.csv`, `balance_J4.csv` and `balance_J7.csv`: who stays in, leaves or joins each studied profile;
+  - `fragmentation_J<g>.csv`: destinations of hierarchical groups without a K-Means equivalent;
+  - `contributions/`: per-feature contributions explaining each change of group, with figures in `plots/`.
+
+A contribution is the mean of `(x_f − c_origin,f)² − (x_f − c_destination,f)²` over the students of a flow, using the K-Means standardized centers. Positive values pull students toward the destination. A K-Means group is linked to the hierarchical group with which it shares the most students; this one-to-one matching only names groups. Feature means keep original units, and the files contain group aggregates only.
+
+To re-export the comparison from an existing validation run without refitting:
+
+```bash
+uv run python -m src.runs.profile_comparison --validation output/k-means/validation --output output/comparison
+```
 
 ## English code and original data names
 
@@ -105,15 +142,23 @@ output/
 │   └── plots/                    # PNG; PDF for internal dendrograms and zooms
 ├── k-means/
 │   ├── plots/                    # Reference PNG figures
-│   └── exploration/              # Explicit independent experiments
-│       ├── reference/
-│       ├── k<k>_n<n_init>/
-│       └── protocol.json
-└── dbscan/
-    ├── plots/                    # Includes neighbors.png
-    └── experiments/
-        ├── <case>/plots/
-        └── plots/comparison.png
+│   ├── exploration/              # Explicit independent experiments
+│   │   ├── reference/
+│   │   ├── k<k>_n<n_init>/
+│   │   └── protocol.json
+│   └── validation/               # --compare: seed and subsample validation
+├── dbscan/
+│   ├── plots/                    # Includes neighbors.png
+│   └── experiments/
+│       ├── <case>/plots/
+│       └── plots/comparison.png
+└── comparison/                   # --compare: hierarchical/K-Means profile comparison
+    ├── population.csv
+    ├── hierarchical_profiles.csv
+    ├── solutions.csv
+    ├── silhouette_by_k.csv
+    ├── plots/
+    └── k<k>/                     # Profiles, flows, balances, contributions, plots
 ```
 
 `data/*.csv` and generated `output/` artifacts are ignored by Git because they contain original records and student identifiers. Regenerable figures and aggregate tables placed next to research documents (`docs/resultados/figuras/kmeans/` and the generated files in `docs/resultados/kmeans-validation/`) are also ignored. Only written documents are versioned; run the documented commands to recreate the evidence they reference.
@@ -139,6 +184,9 @@ src/
     ├── hierarchical.py
     ├── kmeans.py                 # Reference run
     ├── kmeans_experiments.py      # Explicit parameter/seed experiments
+    ├── kmeans_validation.py       # Seed and subsample stability for k=6–8
+    ├── kmeans_report.py           # Spanish validation report rendering
+    ├── profile_comparison.py      # Hierarchical/K-Means flows and contributions
     ├── dbscan.py                  # Individual fit and fixed cases
     ├── lasso.py                   # Independent supervised baseline
     ├── schemas.py
@@ -148,6 +196,7 @@ src/
         ├── saving.py             # Export and close figures
         ├── schemas.py
         ├── correspondence.py
+        ├── comparison.py         # Contributions and Silhouette by k
         ├── bars.py
         ├── profiles.py
         ├── silhouette.py

@@ -7,6 +7,7 @@ one common budget; subsamples retain the full-population standardization.
 import argparse
 import json
 import shutil
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,10 @@ from src.data.preparation import prepare_input
 from src.data.schemas import ClusteringInput
 from src.methods.kmeans import PARAMETERS
 from src.runs.comparison import REFERENCE_DATE
+
+# Validated k values: k=6 is the most stable solution, k=7 matches the
+# hierarchical group count and k=8 is a stability contrast.
+VALIDATION_K_VALUES = (6, 7, 8)
 from src.runs.kmeans_experiments import SEEDS, explore
 from src.runs.schemas import KMeansExploration
 
@@ -411,6 +416,45 @@ def export_report_bundle(directory: str | Path, target: str | Path) -> None:
             shutil.copy2(path, target / "figures" / f"{folder.name}_{path.name}")
 
 
+def run_validation(
+    entry: ClusteringInput,
+    directory: str | Path,
+    *,
+    k_values: Sequence[int] = VALIDATION_K_VALUES,
+    repeats: int = 20,
+    fraction: float = 0.8,
+    deliverables: str | Path | None = None,
+) -> None:
+    """Explore seeds, validate subsamples, plot and bundle the given k values.
+
+    Deliverables default to a bundle folder inside the run directory."""
+    directory = Path(directory)
+    exploration = explore(
+        entry,
+        directory,
+        k_values=tuple(k_values),
+        seeds=SEEDS,
+        n_init=200,
+        n_init_control=201,
+        control_threshold=0,
+    )
+    validate_cases(entry, exploration, directory, repeats=repeats, fraction=fraction)
+    from src.runs.visualization.kmeans_validation import generate_validation_plots
+
+    generate_validation_plots(entry, directory, k_values)
+    export_report_bundle(
+        directory, deliverables if deliverables is not None else directory / "bundle"
+    )
+
+
+def parse_k_values(values: Sequence[str]) -> tuple[int, ...]:
+    """Accept k values separated by spaces, commas or both."""
+    parsed = tuple(int(v) for value in values for v in value.split(",") if v.strip())
+    if not parsed or len(set(parsed)) != len(parsed):
+        raise ValueError("Require distinct values of k.")
+    return parsed
+
+
 def main() -> None:
     """Run the fixed report protocol without altering the main reference."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -422,31 +466,24 @@ def main() -> None:
     )
     # The versioned manuscript folder documents the 2026-10-01 run; write new
     # aggregate bundles next to the run unless a destination is given.
+    parser.add_argument("--deliverables", type=Path, default=None)
     parser.add_argument(
-        "--deliverables",
-        type=Path,
-        default=Path(f"output/k-means/validation-{REFERENCE_DATE}/bundle"),
+        "--k",
+        nargs="+",
+        default=[str(k) for k in VALIDATION_K_VALUES],
+        help="k values, separated by spaces or commas (default: 6 7 8).",
     )
     parser.add_argument("--repeats", type=int, default=20)
     parser.add_argument("--fraction", type=float, default=0.8)
     args = parser.parse_args()
-    entry = prepare_input(analysis_date=args.date)
-    exploration = explore(
-        entry,
+    run_validation(
+        prepare_input(analysis_date=args.date),
         args.output,
-        k_values=(6, 7, 8),
-        seeds=SEEDS,
-        n_init=200,
-        n_init_control=201,
-        control_threshold=0,
+        k_values=parse_k_values(args.k),
+        repeats=args.repeats,
+        fraction=args.fraction,
+        deliverables=args.deliverables,
     )
-    validate_cases(
-        entry, exploration, args.output, repeats=args.repeats, fraction=args.fraction
-    )
-    from src.runs.visualization.kmeans_validation import generate_validation_plots
-
-    generate_validation_plots(entry, args.output)
-    export_report_bundle(args.output, args.deliverables)
 
 
 if __name__ == "__main__":

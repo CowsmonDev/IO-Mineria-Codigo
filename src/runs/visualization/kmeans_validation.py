@@ -1,6 +1,7 @@
 """Report figures for initialized and subsampled K-Means partitions."""
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -152,10 +153,14 @@ def plot_centers(folder: Path) -> Figure:
     return figure
 
 
-def generate_validation_plots(entry: ClusteringInput, directory: str | Path) -> None:
+def generate_validation_plots(
+    entry: ClusteringInput,
+    directory: str | Path,
+    k_values: Sequence[int] = (6, 7, 8),
+) -> None:
     """Keep final report figures with the completed validation bundle."""
     directory = Path(directory)
-    for k in (6, 7, 8):
+    for k in k_values:
         folder = directory / f"k{k}_n200"
         save_figure(
             plot_fragment_stability(folder, 3), folder / "plots/fragment_stability_j3"

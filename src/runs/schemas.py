@@ -2,7 +2,9 @@
 
 from typing import Generic, TypedDict, TypeVar
 
+import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 
 from src.data.schemas import ClusteringInput
 from src.methods.schemas import ClusteringResult, KMeansResult
@@ -88,3 +90,19 @@ class ComparisonResult(TypedDict):
     entry: ClusteringInput
     results: MethodResults
     dbscan_cases: list[ClusteringCase[ClusteringResult]]
+
+
+class ValidationRepresentative(TypedDict):
+    """Lowest-inertia K-Means fit for one k, read from a validation run.
+
+    Typing only; the loader checks student order against the common input."""
+
+    k: int
+    seed: int
+    labels: NDArray[np.int64]
+    silhouette: float
+    ari_hierarchical: float
+    silhouette_by_group: pd.DataFrame
+    profile_stability: pd.DataFrame
+    subsample_metrics: pd.DataFrame
+    standardized_centers: pd.DataFrame
